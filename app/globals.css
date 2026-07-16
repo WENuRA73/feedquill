@@ -1,0 +1,125 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #F6F6F4;
+  --surface: #FFFFFF;
+  --sunken: #ECECE9;
+  --ink: #131316;
+  --ink-soft: #56585E;
+  --line: #E2E2DE;
+  --accent: #3D33CC;
+  --accent-ink: #FFFFFF;
+  --success: #0E7C5A;
+  --radius: 12px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(19, 19, 22, 0.25) var(--paper);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(19, 19, 22, 0.16);
+  border-radius: 999px;
+  border: 2px solid var(--paper);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(19, 19, 22, 0.28);
+}
+
+html {
+  background-color: var(--paper);
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.bg-paper {
+  background-color: var(--paper);
+}
+
+.bg-surface {
+  background-color: var(--surface);
+}
+
+.bg-sunken {
+  background-color: var(--sunken);
+}
+
+.text-ink {
+  color: var(--ink);
+}
+
+.text-ink-soft {
+  color: var(--ink-soft);
+}
+
+.text-accent {
+  color: var(--accent);
+}
+
+.bg-accent {
+  background-color: var(--accent);
+}
+
+.text-accent-ink {
+  color: var(--accent-ink);
+}
+
+.border-line {
+  border-color: var(--line);
+}
+
+.border-accent {
+  border-color: var(--accent);
+}
+
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(61, 51, 204, 0.22);
+}
+
+.shadow-soft {
+  box-shadow: 0 8px 24px rgba(19, 19, 22, 0.08);
+}
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.animate-shimmer {
+  background-image: linear-gradient(90deg, rgba(86, 88, 94, 0.08) 0px, rgba(86, 88, 94, 0.18) 40px, rgba(86, 88, 94, 0.08) 80px);
+  background-size: 400px 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer {
+    animation: none;
+  }
+}
