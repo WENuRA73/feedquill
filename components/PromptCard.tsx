@@ -1,21 +1,15 @@
-﻿'use client'
+'use client'
 
-import { useEffect, useState } from 'react'
-import { Check, Copy, Wand2, UserCircle2 } from 'lucide-react'
-import Link from 'next/link'
-
-const PLATFORM_STYLES: Record<string, string> = {
-  Instagram: 'border-pink-300/40 bg-pink-50 text-pink-700',
-  LinkedIn: 'border-sky-300/40 bg-sky-50 text-sky-700',
-  Pinterest: 'border-red-300/40 bg-red-50 text-red-700',
-  TikTok: 'border-slate-300/40 bg-slate-100 text-slate-800',
-}
+import { useEffect, useRef, useState } from 'react'
+import { Expand } from 'lucide-react'
 
 export type Post = {
   id: string | number
   title: string
   prompt_text: string
   image_url: string
+  image_width?: number
+  image_height?: number
   target_platform: string
   ai_tool?: string
   created_at?: string
@@ -24,91 +18,117 @@ export type Post = {
   tags?: string[]
 }
 
-export default function PromptCard({ post }: { post: Post }) {
-  const [copied, setCopied] = useState(false)
+type CopyState = 'idle' | 'copied' | 'failed'
+
+export default function PromptCard({
+  post,
+  index = 0,
+  isFinePointer,
+  onExpand,
+}: {
+  post: Post
+  index?: number
+  isFinePointer: boolean
+  onExpand: (post: Post, trigger: HTMLElement) => void
+}) {
+  const [copyState, setCopyState] = useState<CopyState>('idle')
+  const fallbackRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    if (!copied) return
-    const timeout = window.setTimeout(() => setCopied(false), 1200)
+    if (copyState === 'idle') return
+    const timeout = window.setTimeout(() => setCopyState('idle'), 1500)
     return () => window.clearTimeout(timeout)
-  }, [copied])
+  }, [copyState])
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(post.prompt_text)
-      setCopied(true)
-    } catch (err) {
-      console.error('Failed to copy prompt:', err)
+      setCopyState('copied')
+    } catch {
+      setCopyState('failed')
+      const el = fallbackRef.current
+      if (el) {
+        el.focus()
+        el.select()
+      }
     }
   }
 
-  const platformClass = PLATFORM_STYLES[post.target_platform] ?? 'border-emerald-300/40 bg-emerald-50 text-emerald-700'
+  const expandLabel = `Expand ${post.title}`
+  const chipLabel = copyState === 'copied' ? 'Copied ✓' : copyState === 'failed' ? 'Press ⌘C' : 'Copy'
+  const metaLabel = [post.target_platform, post.ai_tool].filter(Boolean).join(' · ')
+  const aspect = post.image_width && post.image_height ? `${post.image_width} / ${post.image_height}` : undefined
 
   return (
-    <article className="mb-6 inline-block w-full break-inside-avoid rounded-[20px] border border-line bg-surface text-ink transition duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(19,19,22,0.08)]">
-      <div className="relative overflow-hidden rounded-[20px] bg-sunken">
+    <div
+      role="group"
+      aria-label={post.title}
+      style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}
+      className={`prompt-card animate-card-in mb-6 w-full break-inside-avoid bg-surface ${copyState === 'copied' ? 'is-copied' : ''}`}
+    >
+      <button
+        type="button"
+        onClick={(e) => (isFinePointer ? handleCopy() : onExpand(post, e.currentTarget))}
+        aria-label={isFinePointer ? `Copy prompt for ${post.title}` : expandLabel}
+        className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+      >
         {post.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={post.image_url}
-            alt={post.title}
+            alt=""
             loading="lazy"
-            className="w-full object-cover transition duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:scale-105"
+            style={{ aspectRatio: aspect }}
+            className="prompt-card-image w-full bg-surface object-cover"
           />
         ) : (
-          <div className="grid h-64 place-items-center bg-surface text-ink-soft">
-            <Wand2 className="h-10 w-10" />
+          <div className="prompt-card-image grid h-64 w-full place-items-center bg-surface text-stone">
+            <Expand className="h-8 w-8 opacity-40" />
           </div>
         )}
+        {metaLabel && (
+          <span className="prompt-card-meta pointer-events-none absolute left-3 top-3 rounded-control bg-canvas/70 px-2 py-1 text-[12px] uppercase tracking-[0.04em] text-bone/70 backdrop-blur-sm">
+            {metaLabel}
+          </span>
+        )}
+        <span className="prompt-card-meta pointer-events-none absolute bottom-3 left-3 rounded-control bg-canvas/70 px-2 py-1 text-[13px] text-bone/70 backdrop-blur-sm">
+          Tuned by {post.profiles?.username ?? 'a creator'}
+        </span>
+      </button>
+
+      {isFinePointer && (
         <button
           type="button"
-          onClick={handleCopy}
-          aria-label={`Copy prompt for ${post.title}`}
-          className={`absolute right-4 top-4 inline-flex items-center gap-2 rounded-[12px] border px-3 py-2 text-sm font-semibold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-            copied
-              ? 'border-success bg-success text-accent-ink'
-              : 'border-line bg-surface text-ink hover:border-accent hover:text-accent'
-          }`}
+          onClick={(e) => onExpand(post, e.currentTarget)}
+          aria-label={expandLabel}
+          className="prompt-card-expand absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-control bg-canvas/70 text-bone/70 backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-          {copied ? 'Copied' : 'Copy prompt'}
+          <Expand className="h-4 w-4" strokeWidth={1.5} />
         </button>
-      </div>
+      )}
 
-      <div className="space-y-4 p-5">
-        <div>
-          {post.href ? (
-            <Link href={post.href} className="line-clamp-2 text-lg font-semibold text-ink transition duration-150 hover:text-accent">
-              {post.title}
-            </Link>
-          ) : (
-            <h2 className="line-clamp-2 text-lg font-semibold text-ink">{post.title}</h2>
-          )}
-        </div>
+      <button
+        type="button"
+        onClick={handleCopy}
+        aria-label={`Copy prompt for ${post.title}`}
+        className={`prompt-card-chip absolute bottom-3 right-3 z-10 flex h-8 min-w-[84px] items-center justify-center gap-1 rounded-control px-2.5 font-mono text-[12px] uppercase tracking-[0.08em] backdrop-blur-sm transition-transform duration-100 ease-out after:absolute after:-inset-2 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-[0.98] ${
+          copyState === 'copied' ? 'is-copied' : ''
+        }`}
+      >
+        {chipLabel}
+      </button>
 
-        <div className="rounded-[16px] border border-line bg-sunken px-4 py-3 text-sm font-mono leading-6 text-ink-soft">
-          {post.prompt_text}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
-          <span className={`inline-flex items-center rounded-full border px-2.5 py-1 ${platformClass}`}>
-            {post.target_platform}
-          </span>
-          {post.ai_tool && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-line bg-sunken px-2.5 py-1 text-xs text-ink-soft">
-              <Wand2 className="h-3.5 w-3.5" />
-              Works with {post.ai_tool}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-ink-soft">
-          <UserCircle2 className="h-4 w-4" />
-          <span>Tuned by {post.profiles?.username ?? 'creator'}</span>
-        </div>
-
-        <span className="sr-only" aria-live="polite">{copied ? 'Prompt copied.' : ''}</span>
-      </div>
-    </article>
+      <span className="sr-only" aria-live="polite">
+        {copyState === 'copied' ? 'Prompt copied.' : copyState === 'failed' ? 'Copy failed. Prompt selected — press Command or Control C.' : ''}
+      </span>
+      <textarea
+        ref={fallbackRef}
+        readOnly
+        value={post.prompt_text}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-px w-px overflow-hidden"
+      />
+    </div>
   )
 }

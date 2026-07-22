@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AlertTriangle, RefreshCcw, Newspaper } from 'lucide-react'
+import { AlertTriangle, RefreshCcw } from 'lucide-react'
 import { collection, getDocs } from 'firebase/firestore'
 import { db } from '@/lib/firebaseClient'
 import NewsCard, { NewsItem } from '@/components/NewsCard'
@@ -155,19 +155,15 @@ export default function NewsPage() {
   return (
     <div>
       {/* HEADER */}
-      <section className="relative overflow-hidden border-b border-slate-800/80">
-        <div className="absolute inset-0 bg-cyber-grid" />
-        <div className="absolute left-1/2 top-0 h-64 w-[32rem] -translate-x-1/2 rounded-full bg-indigo-500/20 blur-[100px] animate-pulse-glow" />
-
-        <div className="relative mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 lg:px-8">
-          <span className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 text-xs font-medium text-indigo-300">
-            <Newspaper className="h-3.5 w-3.5" />
+      <section className="border-b border-hairline">
+        <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 lg:px-8">
+          <span className="text-[13px] font-normal uppercase tracking-[0.04em] text-stone">
             Updated daily
           </span>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-slate-50 sm:text-5xl">
-            AI <span className="text-gradient-neon">News Desk</span>
+          <h1 className="mt-4 text-balance font-display font-medium leading-[1.05] tracking-[-0.02em] text-bone" style={{ fontSize: 'clamp(32px, 4vw, 56px)' }}>
+            AI News Desk
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-slate-400 sm:text-lg">
+          <p className="mx-auto mt-4 max-w-[60ch] text-base text-stone">
             Model releases, research breakthroughs, and policy shifts —
             the signal, without the hype cycle.
           </p>
@@ -175,9 +171,9 @@ export default function NewsPage() {
       </section>
 
       {/* GRID */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 lg:px-8">
         {usingFallback && !isLoading && (
-          <div className="mb-8 flex items-center gap-2 rounded-lg border border-amber-400/20 bg-amber-400/5 px-4 py-3 text-sm text-amber-300">
+          <div className="mb-8 flex items-center gap-2 rounded-control border border-hairline bg-surface px-4 py-3 text-sm text-stone">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             {error
               ? error
@@ -186,15 +182,15 @@ export default function NewsPage() {
         )}
 
         {error && !usingFallback ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-red-400/20 bg-red-400/5 px-6 py-16 text-center">
-            <AlertTriangle className="h-8 w-8 text-red-400" />
-            <h3 className="mt-4 font-display text-lg font-semibold text-slate-100">
+          <div className="flex flex-col items-center justify-center rounded-card border border-hairline bg-surface px-6 py-16 text-center">
+            <AlertTriangle className="h-8 w-8 text-stone" />
+            <h3 className="mt-4 font-display text-lg font-medium text-bone">
               Couldn&apos;t load the news feed
             </h3>
-            <p className="mt-1.5 max-w-md text-sm text-slate-400">{error}</p>
+            <p className="mt-1.5 max-w-md text-sm text-stone">{error}</p>
             <button
               onClick={() => setRefreshKey((k) => k + 1)}
-              className="mt-5 inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 hover:border-indigo-400/40 hover:text-indigo-300"
+              className="mt-5 inline-flex items-center gap-2 rounded-control border border-hairline bg-surface px-4 py-2 text-sm font-normal text-bone transition-colors duration-150 ease-out hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <RefreshCcw className="h-4 w-4" />
               Try again

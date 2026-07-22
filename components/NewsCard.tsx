@@ -25,32 +25,32 @@ function formatDate(dateString: string) {
 
 export default function NewsCard({ item }: { item: NewsItem }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/40 transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400/30 hover:shadow-[0_0_30px_-8px_rgba(129,140,248,0.35)]">
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-800">
+    <article className="card-lift flex flex-col overflow-hidden rounded-card border border-hairline bg-surface">
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-raised">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={item.image_url}
           alt={item.title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover"
         />
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-slate-950/70 px-2.5 py-1 text-xs font-medium text-emerald-300 backdrop-blur-md">
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-control border border-hairline bg-canvas/80 px-2.5 py-1 text-xs font-normal text-stone backdrop-blur-md">
           <Newspaper className="h-3 w-3" />
           {item.category ?? 'AI News'}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col gap-2.5 p-5">
-        <div className="flex items-center justify-between text-xs text-slate-500">
-          <span className="font-medium text-slate-400">{item.source}</span>
+        <div className="flex items-center justify-between text-xs text-stone">
+          <span className="font-normal">{item.source}</span>
           <time dateTime={item.created_at}>{formatDate(item.created_at)}</time>
         </div>
 
-        <h2 className="font-display text-lg font-semibold leading-snug text-slate-100">
+        <h2 className="font-display text-lg font-medium leading-snug text-bone">
           {item.title}
         </h2>
 
-        <p className="line-clamp-3 flex-1 text-sm leading-relaxed text-slate-400">
+        <p className="line-clamp-3 flex-1 text-sm leading-relaxed text-stone">
           {item.summary}
         </p>
 
@@ -58,10 +58,10 @@ export default function NewsCard({ item }: { item: NewsItem }) {
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 inline-flex w-fit items-center gap-1 text-sm font-semibold text-indigo-300 transition-colors hover:text-indigo-200"
+          className="mt-2 inline-flex w-fit items-center gap-1 text-sm font-medium text-accent transition-colors duration-150 ease-out hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           Read full article
-          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
     </article>

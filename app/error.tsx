@@ -16,19 +16,19 @@ export default function GlobalError({
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
-      <div className="rounded-full border border-red-400/30 bg-red-400/10 p-4">
-        <AlertOctagon className="h-8 w-8 text-red-400" />
+      <div className="rounded-control border border-hairline bg-surface p-4">
+        <AlertOctagon className="h-8 w-8 text-stone" />
       </div>
-      <h2 className="mt-6 font-display text-2xl font-semibold text-slate-100">
+      <h2 className="mt-6 font-display text-2xl font-medium text-bone">
         Something broke on our end
       </h2>
-      <p className="mt-2 max-w-md text-sm text-slate-400">
+      <p className="mt-2 max-w-md text-sm text-stone">
         The page hit an unexpected error. You can try reloading this section —
         your search and filters won&apos;t be lost.
       </p>
       <button
         onClick={reset}
-        className="mt-6 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-500 to-indigo-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:scale-[1.02] active:scale-95"
+        className="mt-6 inline-flex items-center gap-2 rounded-control bg-accent px-5 py-2.5 text-sm font-medium text-accent-deep transition-colors duration-150 ease-out active:scale-[0.98]"
       >
         <RefreshCcw className="h-4 w-4" />
         Reload
